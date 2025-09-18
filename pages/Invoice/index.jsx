@@ -208,7 +208,6 @@ const InsuranceClaimManager = () => {
 
   const removeInvoice = (invoiceId) => {
     setInvoices((prev) => prev.filter((inv) => inv.id !== invoiceId));
-    
   };
 
   // Navigation functions
@@ -714,47 +713,35 @@ Generated on: ${new Date().toLocaleString()}
               <div className="max-w-6xl mx-auto">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   {/* Claim Information */}
-                  <div className="bg-gray-50 p-6 rounded-lg">
+                  <div
+                    className="bg-gray-50 p-6 rounded-lg"
+                    style={{ maxHeight: "230px", overflow: "auto" }}
+                  >
                     <h3 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
                       <i className="fas fa-file-medical mr-2 text-blue-500"></i>
                       Claim Information
                     </h3>
                     <div className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Claim Number:</span>
-                        <span className="font-medium">
-                          {claimData.claimNumber}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Policy Holder:</span>
-                        <span className="font-medium">
-                          {claimData.policyHolder}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Policy Number:</span>
-                        <span className="font-medium">
-                          {claimData.policyNumber}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Service Date:</span>
-                        <span className="font-medium">
-                          {claimData.serviceDate}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Submission Date:</span>
-                        <span className="font-medium">
-                          {claimData.submissionDate}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Claim Type:</span>
-                        <span className="font-medium">
-                          {claimData.claimType}
-                        </span>
+                      <div className="overflow-x-auto w-full">
+                        <table className="min-w-full border border-gray-300 rounded-lg text-sm">
+                          <tbody>
+                            {Object.entries(claimData.data || {}).map(
+                              ([key, value]) => (
+                                <tr
+                                  key={key}
+                                  className="border-b hover:bg-gray-50 transition-colors"
+                                >
+                                  <td className="px-4 py-2 font-semibold text-gray-700">
+                                    {key}
+                                  </td>
+                                  <td className="px-4 py-2 text-gray-600">
+                                    {String(value)}
+                                  </td>
+                                </tr>
+                              )
+                            )}
+                          </tbody>
+                        </table>
                       </div>
                     </div>
                   </div>
@@ -809,10 +796,10 @@ Generated on: ${new Date().toLocaleString()}
                             Invoice
                           </th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Provider
+                            Claim No
                           </th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Service Date
+                            Policy number
                           </th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Amount
@@ -840,24 +827,22 @@ Generated on: ${new Date().toLocaleString()}
                                     {invoice.name}
                                   </div>
                                   <div className="text-sm text-gray-500">
-                                    {invoice.extractedData?.invoiceNumber}
+                                    {invoice.extractedData["Invoice Number"]}
                                   </div>
                                 </div>
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="text-sm text-gray-900">
-                                {invoice.extractedData?.provider}
+                                {invoice.extractedData["Claim No"]}
                               </div>
-                              <div className="text-sm text-gray-500">
-                                {invoice.extractedData?.service}
-                              </div>
+                              <div className="text-sm text-gray-500"></div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              {invoice.extractedData?.serviceDate}
+                              {invoice.extractedData["Policy number"]}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              ${invoice.extractedData?.amount?.toFixed(2)}
+                              ${invoice.extractedData?.totalAmount?.toFixed(2)}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <span className="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
@@ -873,13 +858,18 @@ Generated on: ${new Date().toLocaleString()}
 
                 {/* Action Buttons */}
                 <div className="flex flex-col md:flex-row justify-between mt-8 space-y-4 md:space-y-0">
-                  <button
-                    onClick={() => goToStep(2)}
-                    className="bg-gray-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-700 transition-colors duration-200"
+                  <div
+                    className="space-y-2 md:space-y-0 md:space-x-4"
+                    style={{ marginTop: "1rem" }}
                   >
-                    <i className="fas fa-arrow-left mr-2"></i>
-                    Back to Invoices
-                  </button>
+                    <button
+                      onClick={() => goToStep(2)}
+                      className="bg-gray-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-700 transition-colors duration-200"
+                    >
+                      <i className="fas fa-arrow-left mr-2"></i>
+                      Back to Invoices
+                    </button>
+                  </div>
                   <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4">
                     <button
                       onClick={downloadSummary}
@@ -891,6 +881,7 @@ Generated on: ${new Date().toLocaleString()}
                     <button
                       onClick={submitClaim}
                       className="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors duration-200"
+                      style={{ marginTop: "0px" }}
                     >
                       <i className="fas fa-paper-plane mr-2"></i>
                       Submit Claim
@@ -905,7 +896,16 @@ Generated on: ${new Date().toLocaleString()}
 
       {/* Success Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div
+          className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
+          style={{
+            height: "100vh",
+            maxHeight: "100vh",
+            overflow: "hidden",
+            background: "#000000b3",
+            backdropFilter: "blur(5px)",
+          }}
+        >
           <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
             <div className="mt-3 text-center">
               <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
